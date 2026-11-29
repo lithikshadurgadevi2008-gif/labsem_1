@@ -1,0 +1,64 @@
+#include <iostream>
+using namespace std;
+
+struct Meter
+{
+    static constexpr double factor = 1.0;
+};
+
+struct Kilometer
+{
+    static constexpr double factor = 1000.0;
+};
+
+struct Centimeter
+{
+    static constexpr double factor = 0.01;
+};
+
+template <typename Unit>
+class Quantity
+{
+private:
+    double value;
+
+public:
+    constexpr Quantity(double v) : value(v) {}
+
+    constexpr double getValue() const
+    {
+        return value;
+    }
+};
+
+template <typename ToUnit, typename FromUnit>
+constexpr Quantity<ToUnit> convert(
+    const Quantity<FromUnit>& quantity)
+{
+    double baseValue = quantity.getValue() * FromUnit::factor;
+    return Quantity<ToUnit>(baseValue / ToUnit::factor);
+}
+
+int main()
+{
+    constexpr Quantity<Meter> distance(1500.0);
+
+    constexpr auto km = convert<Kilometer>(distance);
+    constexpr auto cm = convert<Centimeter>(distance);
+
+    cout << "Distance in Meters: "
+         << distance.getValue() << " m" << endl;
+
+    cout << "Distance in Kilometers: "
+         << km.getValue() << " km" << endl;
+
+    cout << "Distance in Centimeters: "
+         << cm.getValue() << " cm" << endl;
+
+    return 0;
+}
+
+OUTPUT:
+Distance in Meters: 1500 m
+Distance in Kilometers: 1.5 km
+Distance in Centimeters: 150000 cm
